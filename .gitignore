@@ -1,3 +1,80 @@
-.env
+# ==========================================
+# Python
+# ==========================================
 __pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+venv/
 .venv/
+env/
+ENV/
+
+# ==========================================
+# Environment variables and secrets
+# ==========================================
+.env
+.env.*
+!.env.example
+
+*.pem
+*.key
+secrets/
+credentials/
+
+# ==========================================
+# Apache Airflow
+# ==========================================
+airflow.cfg
+airflow.db
+airflow.db-shm
+airflow.db-wal
+airflow.db-journal
+
+airflow.db*
+logs/
+simple_auth_manager_passwords.json.generated
+
+# ==========================================
+# Generated datasets
+# ==========================================
+offres_data_maroc.csv
+
+# Spark
+spark-warehouse/
+metastore_db/
+derby.log/
+checkpoint/
+
+# Generated processing outputs
+processing/bronze/*
+processing/silver/*
+processing/gold/*
+
+# ==========================================
+# MinIO
+# ==========================================
+minio-data/
+
+# ==========================================
+# Operating system
+# ==========================================
+.DS_Store
+Thumbs.db
+
+# ==========================================
+# IDEs and editors
+# ==========================================
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ==========================================
+# Logs
+# ==========================================
+*.log
