@@ -1,0 +1,17 @@
+services:
+  minio:                                          # name of the service
+    image: cgr.dev/chainguard/minio:latest        # same image you already use
+    container_name: minio-datalake                # new name, so it won't clash with your old "minio"
+    command: server /data --console-address ":9001"   # same command as your old container
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ACCESS_KEY}        # value comes from .env
+      MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY}    # value comes from .env
+    ports:
+      - "9000:9000"                               # API port (your scripts connect here)
+      - "9001:9001"                               # web console port (you open this in the browser)
+    volumes:
+      - minio_data:/data                          # keeps your data after the container stops
+
+volumes:
+  minio_data:                                     # declares the named volume
+
