@@ -13,12 +13,12 @@ print("==================================================")
 spark = SparkSession.builder \
     .appName("DataJobMarketMoroccoMinIO") \
     .master("local[*]") \
-    .config("spark.jars.packages","org.apache.hadoop:hadoop-aws:3.4.2")\
     .getOrCreate()
 
 # 🛡️ FIX DU BUG "60s" : On force les valeurs en millisecondes (entiers) pour Hadoop
 hadoop_conf = spark._jsc.hadoopConfiguration()
-hadoop_conf.set("fs.s3a.endpoint", "http://127.0.0.1:9000") # Remplacez par votre IP MinIO si nécessaire
+minio_endpoint = os.getenv("MINIO_ENDPOINT", "localhost:9000")   # same variable as the scraper
+hadoop_conf.set("fs.s3a.endpoint", f"http://{minio_endpoint}")   # Spark needs the http:// prefix
 hadoop_conf.set("fs.s3a.access.key", os.getenv("MINIO_ACCESS_KEY"))
 hadoop_conf.set("fs.s3a.secret.key", os.getenv("MINIO_SECRET_KEY"))
 hadoop_conf.set("fs.s3a.path.style.access", "true")

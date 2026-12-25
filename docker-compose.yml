@@ -1,16 +1,31 @@
 services:
-  minio:                                          # name of the service
-    image: cgr.dev/chainguard/minio:latest        # same image you already use
-    container_name: minio-datalake                # new name, so it won't clash with your old "minio"
-    command: server /data --console-address ":9001"   # same command as your old container
+  airflow:
+    build: .                                  # build the image from our Dockerfile
+    container_name: airflow
+    command: standalone                       # runs all Airflow parts in one container (fine for a demo)
+    env_file: .env                            # loads your MinIO keys into the container
     environment:
-      MINIO_ROOT_USER: ${MINIO_ACCESS_KEY}        # value comes from .env
-      MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY}    # value comes from .env
+      MINIO_ENDPOINT: minio:9000              # inside Docker, MinIO is reached by its service name, not localhost
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"   # hides Airflow's sample DAGs
+      AIRFLOW__CORE__DAGS_FOLDER: /opt/airflow/project/orchestration/dags
     ports:
-      - "9000:9000"                               # API port (your scripts connect here)
-      - "9001:9001"                               # web console port (you open this in the browser)
+      - "8080:8080"                           # Airflow web page
     volumes:
-      - minio_data:/data                          # keeps your data after the container stops
+      - .:/opt/airflow/project                # shares your repo with the container
+    depends_on:
+      - minio                                 # start MinIO first
+ 
+  minio:                                          # name of the service
+   image: cgr.dev/chainguard/minio:latest        # same image you already use
+   container_name: minio-datalake                # new name, so it won't clash with your old "minio"
+   command: server /data --console-address ":9001"   # same command as your old container
+   environment:
+     MINIO_ROOT_USER: ${MINIO_ACCESS_KEY}        # value comes from .env
+     MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY}    # value comes from .env
+   ports:
+     - "9000:9000"                               # API port (your scripts connect here)      - "9001:9001"                               # web console port (you open this in the browser)
+   volumes:
+     - minio_data:/data                          # keeps your data after the container stops
 
 volumes:
   minio_data:                                     # declares the named volume
