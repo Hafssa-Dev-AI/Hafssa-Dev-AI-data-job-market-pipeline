@@ -1,12 +1,14 @@
 from datetime import datetime, timedelta
 from airflow import DAG
-from airflow.operators.bash import BashOperator
+from airflow.providers.standard.operators.bash import BashOperator
+import sys
+from pathlib import Path
 
-# Chemins absolus fixes pour éviter les erreurs d'imbrication
-PYTHON_ENV = "/home/hafssa/venv/bin/python3"
-SCRAPER_PATH = "/home/hafssa/data-job-market-morocco/scraping/scraper.py"
-PYSPARK_PATH = "/home/hafssa/data-job-market-morocco/processing/pretraitement_pyspark.py"
-
+# project root = two folders above this file (orchestration/dags/ -> repo root)
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+PYTHON_ENV = sys.executable                                  # the Python running Airflow
+SCRAPER_PATH = PROJECT_ROOT / "scraping" / "scraper.py"
+PYSPARK_PATH = PROJECT_ROOT / "processing" / "pretraitement_pyspark.py"
 default_args = {
     'owner': 'data_team',
     'depends_on_past': False,
